@@ -1,6 +1,7 @@
 package nl.jessebrand.aoc.aoc2026;
 
 import static nl.jessebrand.aoc.Utils.countOccurences;
+import static nl.jessebrand.aoc.Utils.multiply;
 import static nl.jessebrand.aoc.Utils.out;
 import static nl.jessebrand.aoc.Utils.readFileInts;
 
@@ -19,11 +20,14 @@ public class D01 {
 
 	private static void solve(final String file) throws IOException {
 		final List<Integer> lines = readFileInts(file);
-		out(lines);
+//		out(lines);
 		final List<Counter<Integer>> counts = countOccurences(lines);
 		out(counts);
-		out("1: " + counts.get(0).getKey() * counts.get(1).getKey() * counts.get(2).getKey());
+		out("1: " + multiply(counts.subList(0, 3), Counter::getKey));
 		Collections.reverse(counts);
-		out("2: " + counts.get(0).getKey() * counts.get(1).getKey() * counts.get(2).getKey());
+		out("2: " + multiply(counts.subList(0, 3), Counter::getKey));
 	}
 }
+
+// 1: 236505828
+// 2: 275757876

@@ -929,4 +929,12 @@ public class Utils {
 		return result;
 	}
 
+	public static final <T> long multiply(final List<T> subList, final Function<T, Integer> f) {
+		return subList.stream().map(f).reduce(1, (i, j) -> i * j);
+	}
+
+	public static final <T> long sum(final List<T> subList, final Function<T, Integer> f) {
+		return subList.stream().map(f).reduce(0, (i, j) -> i + j);
+	}
+
 }

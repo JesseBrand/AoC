@@ -19,22 +19,18 @@ import nl.jessebrand.aoc.Point;
 public class D12True {
 
 	public static void main(final String[] args) throws IOException {
-//		solve("2025/d12ex");
+		solve("2025/d12ex");
 		solve("2025/d12");
 	}
 
 	private static void solve(final String file) throws IOException {
 		final List<String> lines = readFile(file);
-//		out(lines);
 		final List<Present> presents = IntStream.range(0, 6).mapToObj(i -> toPresent(i, lines)).toList();
 		out(presents);
 		final List<Area> areas = lines.subList(30, lines.size()).stream().map(D12True::toArea).toList();
 		out(areas);
-		
 
 		out("Part 1: %d", areas.stream().filter(a -> canFit(a, presents)).count());
-//		out("Part 2: %d", totalB);
-		out();
 	}
 
 	private static boolean canFit(final Area a, final List<Present> presents) {

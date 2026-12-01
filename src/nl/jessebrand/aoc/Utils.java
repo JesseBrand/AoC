@@ -15,6 +15,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -904,6 +905,28 @@ public class Utils {
 			}
 		}
 		
+	}
+
+	public static <T> List<Counter<T>> countOccurences(final List<T> lines) {
+		final Map<T, Integer> map = new HashMap<>();
+		for (final T key : lines) {
+			if (map.containsKey(key)) {
+				map.put(key, map.get(key) + 1);
+			} else {
+				map.put(key, 1);
+			}
+		}
+		return toCounters(map);
+	}
+
+	private static <T> List<Counter<T>> toCounters(final Map<T, Integer> map) {
+		final List<Counter<T>> result = new ArrayList<>();
+		for (final T key : map.keySet()) {
+			result.add(new Counter<T>(key, map.get(key)));
+		}
+		Collections.sort(result);
+		Collections.reverse(result);
+		return result;
 	}
 
 }

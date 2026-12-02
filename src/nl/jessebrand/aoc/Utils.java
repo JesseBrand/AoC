@@ -207,8 +207,15 @@ public class Utils {
         return result;
     }
 
+    public static String readFileAsLine(String filename) throws IOException {
+    	return readFile(filename).get(0);
+    }
+
+    /**
+     * Comma-separated ints
+     */
     public static List<Integer> readFileCSInts(String filename) throws IOException {
-    	return Arrays.stream(readFile(filename).get(0).split(",")).map(s -> Integer.parseInt(s)).toList();
+    	return Arrays.stream(readFileAsLine(filename).split(",")).map(s -> Integer.parseInt(s)).toList();
     }
 
     public static List<Integer> readFileInts(String filename) throws IOException {
@@ -584,6 +591,10 @@ public class Utils {
 
 	public static <T> long countOccurances(final List<T> list, final T o) {
 		return list.stream().filter(t -> t.equals(o)).count();
+	}
+
+	public static <T> int countOccurances(final String s, final char c) {
+		return (int) s.chars().filter(t -> t == c).count();
 	}
 
 	// Grid Utils

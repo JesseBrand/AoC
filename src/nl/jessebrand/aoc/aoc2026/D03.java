@@ -4,9 +4,11 @@ import static nl.jessebrand.aoc.Utils.*;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 
 import nl.jessebrand.aoc.Grid;
+import nl.jessebrand.aoc.Point;
 
 public class D03 {
 
@@ -68,18 +70,15 @@ public class D03 {
 
 	private static void solve(final List<String> lines) throws IOException {
 		final Grid<Boolean> grid = buildBooleanGrid(lines, '#');
-		out("%s:\n pt1: %d\n pt2: %d", lines, findSquares(grid), findRotatedSquares(grid));
+		out("%s\npt1: %d\tpt2: %d\n", glue("\n", lines), findSquares(grid), findRotatedSquares(grid));
 	}
 
 	private static int findSquares(final Grid<Boolean> grid) {
 		int total = 0;
-		final int width = grid.getWidth();
-		final int height = grid.getHeight();
-		for (int y = 0; y < height - 1; y++) {
-			for (int x = 0; x < width - 1; x++) {
-				// x,y = start point
-				for (int w = 1; x + w < width && y + w < height; w++) { 
-					if (isSquare(grid, x, y, w)) {
+		for (int y = 0; y < grid.getHeight() - 1; y++) {
+			for (int x = 0; x < grid.getWidth() - 1; x++) {
+				for (int xInc = 1; x + xInc < grid.getWidth() && y + xInc < grid.getHeight(); xInc++) { 
+					if (containsSquare(grid, x, y, xInc, 0)) {
 						total++;
 					}
 				}
@@ -91,20 +90,14 @@ public class D03 {
 
 	private static int findRotatedSquares(final Grid<Boolean> grid) {
 		int total = 0;
-		final int width = grid.getWidth();
-		final int height = grid.getHeight();
-		for (int y = 0; y < height - 1; y++) {
-			for (int x = 0; x < width - 1; x++) {
-				// x,y = start point
+		for (int y = 0; y < grid.getHeight() - 1; y++) {
+			for (int x = 0; x < grid.getWidth() - 1; x++) {
 				if (!grid.get(x, y)) {
 					continue;
 				}
-				for (int w = 1; x + w < width; w++) {
-					for (int u = 0; y + u < height; u++) {
-						if (w + u == 0) {
-							continue;
-						}
-						if (isRotatedSquare(grid, x, y, w, u)) {
+				for (int xInc = 1; x + xInc < grid.getWidth(); xInc++) {
+					for (int yInc = 0; y + yInc < grid.getHeight(); yInc++) {
+						if (containsSquare(grid, x, y, xInc, yInc)) {
 							total++;
 						}
 					}
@@ -114,18 +107,11 @@ public class D03 {
 		return total;
 	}
 
-	private static boolean isSquare(final Grid<Boolean> grid, final int x, final int y, final int w) {
+	private static boolean containsSquare(final Grid<Boolean> grid, final int x, final int y, final int xInc, final int yInc) {
 		return grid.get(x, y)
-				&& grid.get(x + w, y)
-				&& grid.get(x, y + w)
-				&& grid.get(x + w, y + w);
-	}
-
-	private static boolean isRotatedSquare(final Grid<Boolean> grid, final int x, final int y, final int w, final int u) {
-		return grid.get(x, y)
-				&& grid.getOr(x + w, y + u, false)
-				&& grid.getOr(x + w - u, y + w + u, false)
-				&& grid.getOr(x - u, y + w, false);
+				&& grid.get(x + xInc, y + yInc)
+				&& grid.getOr(x + xInc - yInc, y + xInc + yInc, false)
+				&& grid.getOr(x - yInc, y + xInc, false);
 	}
 }
 

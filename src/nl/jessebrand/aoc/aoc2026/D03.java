@@ -1,14 +1,16 @@
 package nl.jessebrand.aoc.aoc2026;
 
-import static nl.jessebrand.aoc.Utils.*;
+import static nl.jessebrand.aoc.Utils.buildBooleanGrid;
+import static nl.jessebrand.aoc.Utils.glue;
+import static nl.jessebrand.aoc.Utils.out;
+import static nl.jessebrand.aoc.Utils.readFile;
 
 import java.io.IOException;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import nl.jessebrand.aoc.Grid;
-import nl.jessebrand.aoc.Point;
 
 public class D03 {
 
@@ -74,37 +76,24 @@ public class D03 {
 	}
 
 	private static int findSquares(final Grid<Boolean> grid) {
-		int total = 0;
-		for (int y = 0; y < grid.getHeight() - 1; y++) {
-			for (int x = 0; x < grid.getWidth() - 1; x++) {
-				for (int xInc = 1; x + xInc < grid.getWidth() && y + xInc < grid.getHeight(); xInc++) { 
-					if (containsSquare(grid, x, y, xInc, 0)) {
-						total++;
-					}
-				}
-			}
-		}
-		return total;
+		return IntStream.range(0, grid.getHeight()).map(y -> 
+			IntStream.range(0, grid.getWidth()).map(x -> 
+				(int) IntStream.range(1, grid.getWidth() - x).filter(xInc -> containsSquare(grid, x, y, xInc, 0)).count()
+			).sum()
+		).sum();
 	}
 
 
 	private static int findRotatedSquares(final Grid<Boolean> grid) {
-		int total = 0;
-		for (int y = 0; y < grid.getHeight() - 1; y++) {
-			for (int x = 0; x < grid.getWidth() - 1; x++) {
-				if (!grid.get(x, y)) {
-					continue;
-				}
-				for (int xInc = 1; x + xInc < grid.getWidth(); xInc++) {
-					for (int yInc = 0; y + yInc < grid.getHeight(); yInc++) {
-						if (containsSquare(grid, x, y, xInc, yInc)) {
-							total++;
-						}
-					}
-				}
-			}
-		}
-		return total;
+		return IntStream.range(0, grid.getHeight()).map(y -> 
+			IntStream.range(0, grid.getWidth())
+					.filter(x -> grid.get(x, y))
+					.map(x -> 
+				IntStream.range(1, grid.getWidth() - x).map(xInc ->
+					(int) IntStream.range(0, grid.getHeight() - y).filter(yInc -> containsSquare(grid, x, y, xInc, yInc)).count()
+				).sum()
+			).sum()
+		).sum();
 	}
 
 	private static boolean containsSquare(final Grid<Boolean> grid, final int x, final int y, final int xInc, final int yInc) {

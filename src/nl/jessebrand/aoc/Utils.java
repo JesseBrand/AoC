@@ -53,6 +53,14 @@ public class Utils {
 		}
 		
 	}
+	
+	public static String glue(List<?> values) {
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < values.size(); i++) {
+			sb.append(values.get(i).toString());
+		}
+		return sb.toString();
+	}
 
 	public static String glue(String sep, List<?> values) {
         StringBuilder sb = new StringBuilder();
@@ -528,10 +536,28 @@ public class Utils {
 			attempt += values.get(0);
 		}
 	}
-
-	public static boolean allEquals(final List<Integer> range, final int expected) {
-		for (final int i : range) {
+	
+	public static boolean allEquals(final char[] range, final char expected) {
+		for (final char i : range) {
 			if (i != expected) {
+				return false;
+			}
+		}
+		return true;
+	}
+	
+	public static <T> boolean allEquals(final T[] range, final T expected) {
+		for (final T i : range) {
+			if (!expected.equals(i)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	public static <T> boolean allEquals(final List<T> range, final T expected) {
+		for (final T i : range) {
+			if (!expected.equals(i)) {
 				return false;
 			}
 		}

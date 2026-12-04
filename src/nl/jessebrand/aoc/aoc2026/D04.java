@@ -35,38 +35,23 @@ public class D04 {
 	}
 
 	private static int findShortestSolution(final String line) {
-		final String longLine = line + line;
-		for (int l = 1; l <= line.length(); l++) { // start at min length, increase to max
+		for (int l = 1; l < line.length(); l++) { // start at min length, increase to max
 			out("trying length %d (total length %d)", l, line.length());
-			final int curL = l;
-			final Optional<String> result = IntStream.range(0, line.length() - 1).parallel().mapToObj(i -> longLine.substring(i, i + curL)).filter(attempt -> matches(line, attempt)).findFirst();
-//				out("try %s for %s", attempt, line);
-			if (result.isPresent()) {
-				out("match: %d (%s in %s)", l, result.get(), line);
-				return l;
+			for (int i = 0; i < l; i++) { // try starting positions
+				String mask = repeatChar('?', l);
+				for (int s = -i; s < line.length(); s += l) { // try different positions in this starting position
+					mask = matchesMask(mask, line, s);
+					if (mask == null) {
+						break;
+					}
+				}
+				if (mask != null) {
+					out("match: %d (%s in %s)", l, mask, line);
+					return l;
+				}
 			}
 		}
 		return line.length();
-	}
-
-	private static boolean matches(final String line, final String attempt) {
-		final int l = attempt.length();
-		for (int i = 0; i < l; i++) { // start at location 0, move left until only last char in string, so next is at i=1
-			boolean result = true;
-			String mask = attempt;
-			for (int s = -i; s < line.length(); s += l) {
-				mask = matchesMask(mask, line, s);
-//				out("try match %s in %s at location %d (%s): %b", masked, line, s, linePart, masked != null);
-				if (mask == null) {
-					result = false;
-					break;
-				}
-			}
-			if (result) {
-				return result;
-			}
-		}
-		return false;
 	}
 
 	private static String matchesMask(final String mask, final String line, final int lineInc) {

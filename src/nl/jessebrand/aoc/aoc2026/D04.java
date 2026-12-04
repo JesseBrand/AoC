@@ -1,11 +1,13 @@
 package nl.jessebrand.aoc.aoc2026;
 
+import static nl.jessebrand.aoc.Utils.assertEquals;
+import static nl.jessebrand.aoc.Utils.glue;
 import static nl.jessebrand.aoc.Utils.out;
-import static nl.jessebrand.aoc.Utils.*;
+import static nl.jessebrand.aoc.Utils.readFile;
+import static nl.jessebrand.aoc.Utils.repeatChar;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.IntStream;
 
 public class D04 {
@@ -35,21 +37,18 @@ public class D04 {
 	}
 
 	private static int findShortestSolution(final String line) {
-		for (int l = 1; l < line.length(); l++) { // start at min length, increase to max
+		return IntStream.range(1, line.length()).map(l -> {
 //			out("trying length %d (total length %d)", l, line.length());
 			String mask = repeatChar('?', l);
 			for (int i = 0; i < line.length(); i += l) { // try adjoined positions from this starting position.
 				mask = matchMask(mask, line, i);
 				if (mask == null) {
-					break;
+					return -1;
 				}
 			}
-			if (mask != null) {
-				out("match: %d (%s in %s)", l, mask, line);
-				return l;
-			}
-		}
-		return line.length();
+			out("match: %d (%s in %s)", l, mask, line);
+			return l;
+		}).filter(i -> i != -1).findFirst().orElse(line.length());
 	}
 
 	private static String matchMask(final String mask, final String line, final int pos) {

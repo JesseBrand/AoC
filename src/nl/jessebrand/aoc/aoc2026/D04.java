@@ -36,42 +36,38 @@ public class D04 {
 
 	private static int findShortestSolution(final String line) {
 		for (int l = 1; l < line.length(); l++) { // start at min length, increase to max
-			out("trying length %d (total length %d)", l, line.length());
-			for (int i = 0; i < l; i++) { // try starting positions
-				String mask = repeatChar('?', l);
-				for (int s = -i; s < line.length(); s += l) { // try different positions in this starting position
-					mask = matchesMask(mask, line, s);
-					if (mask == null) {
-						break;
-					}
+//			out("trying length %d (total length %d)", l, line.length());
+			String mask = repeatChar('?', l);
+			for (int i = 0; i < line.length(); i += l) { // try adjoined positions from this starting position.
+				mask = matchMask(mask, line, i);
+				if (mask == null) {
+					break;
 				}
-				if (mask != null) {
-					out("match: %d (%s in %s)", l, mask, line);
-					return l;
-				}
+			}
+			if (mask != null) {
+				out("match: %d (%s in %s)", l, mask, line);
+				return l;
 			}
 		}
 		return line.length();
 	}
 
-	private static String matchesMask(final String mask, final String line, final int lineInc) {
-		final int l = mask.length();
+	private static String matchMask(final String mask, final String line, final int pos) {
 		String curMask = mask;
-		for (int i = 0; i < l; i++) {
-			final int lI = i + lineInc;
+		for (int i = 0; i < mask.length(); i++) {
+			final int lI = i + pos;
 			if (lI < 0 || lI >= line.length()) {
 				continue;
 			}
 			char mC = curMask.charAt(i);
-			char lC = line.charAt(i +  lineInc);
+			char lC = line.charAt(i +  pos);
 			if (mC == lC || lC == '?') {
 				continue;
 			}
-			if (mC == '?' && lC != '?') {
-				curMask = curMask.substring(0, i) + lC + curMask.substring(i + 1);
-			} else {
+			if (mC != '?') {
 				return null;
 			}
+			curMask = curMask.substring(0, i) + lC + curMask.substring(i + 1);
 		}
 		return curMask;
 	}

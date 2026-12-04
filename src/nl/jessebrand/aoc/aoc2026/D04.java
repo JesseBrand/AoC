@@ -6,6 +6,8 @@ import static nl.jessebrand.aoc.Utils.*;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.IntStream;
 
 public class D04 {
 
@@ -47,13 +49,12 @@ public class D04 {
 		final String longLine = line + line;
 		for (int l = differentChars; l <= line.length(); l++) { // start at min length, increase to max
 			out("trying length %d (total length %d)", l, line.length());
-			for (int i = 0; i < line.length() - 1; i++) {
-				String attempt = longLine.substring(i, i + l);
+			final int curL = l;
+			final Optional<String> result = IntStream.range(0, line.length() - 1).parallel().mapToObj(i -> longLine.substring(i, i + curL)).filter(attempt -> matches(line, attempt)).findFirst();
 //				out("try %s for %s", attempt, line);
-				if (matches(line, attempt)) {
-					out("match: %d (%s in %s)", l, attempt, line);
-					return l;
-				}
+			if (result.isPresent()) {
+				out("match: %d (%s in %s)", l, result.get(), line);
+				return l;
 			}
 		}
 		return line.length();
@@ -61,7 +62,7 @@ public class D04 {
 
 	private static boolean matches(final String line, final String attempt) {
 		final int l = attempt.length();
-		for (int i = 0; i < l; i++) { // start at min length, increase to max length
+		for (int i = 0; i < l; i++) { // start at location 0, move left until only last char in string, so next is at i=1
 			boolean result = true;
 			String mask = attempt;
 			for (int s = -i; s < line.length(); s += l) {
@@ -113,3 +114,4 @@ public class D04 {
 }
 
 // 1: 8066
+// 2: 1959

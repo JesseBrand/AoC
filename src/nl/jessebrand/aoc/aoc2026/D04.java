@@ -4,7 +4,6 @@ import static nl.jessebrand.aoc.Utils.out;
 import static nl.jessebrand.aoc.Utils.*;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -25,13 +24,7 @@ public class D04 {
 	}
 
 	private static void test(final String input, final int expected) {
-		test(input, expected, findShortestSolution(input));
-	}
-
-	private static <T> void test(final String input, final T expected, final T actual) {
-		if (!expected.equals(actual)) {
-			throw new AssertionError(String.format("Output of %s should be %s but was %s", input, expected, actual));
-		}
+		assertEquals(input, expected, findShortestSolution(input));
 	}
 
 	private static void solve(final String file) throws IOException {
@@ -42,12 +35,8 @@ public class D04 {
 	}
 
 	private static int findShortestSolution(final String line) {
-		final int differentChars = findDifferentChars(line);
-		if (differentChars <= 1) {
-			return 1;
-		}
 		final String longLine = line + line;
-		for (int l = differentChars; l <= line.length(); l++) { // start at min length, increase to max
+		for (int l = 1; l <= line.length(); l++) { // start at min length, increase to max
 			out("trying length %d (total length %d)", l, line.length());
 			final int curL = l;
 			final Optional<String> result = IntStream.range(0, line.length() - 1).parallel().mapToObj(i -> longLine.substring(i, i + curL)).filter(attempt -> matches(line, attempt)).findFirst();
@@ -102,15 +91,6 @@ public class D04 {
 		return curMask;
 	}
 
-	private static int findDifferentChars(final String line) {
-		final List<Character> list = new ArrayList<>();
-		for (char c : line.toCharArray()) {
-			if (c != '?' && !list.contains(c)) {
-				list.add(c);
-			}
-		}
-		return list.size();
-	}
 }
 
 // 1: 8066

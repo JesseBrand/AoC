@@ -974,4 +974,10 @@ public class Utils {
 		return subList.stream().map(f).reduce(0, (i, j) -> i + j);
 	}
 
+	public static final <T> void assertEquals(final String input, final T expected, final T actual) {
+		if (!expected.equals(actual)) {
+			throw new AssertionError(String.format("Output of %s should be %s but was %s", input, expected, actual));
+		}
+	}
+
 }

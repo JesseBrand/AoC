@@ -206,7 +206,7 @@ public class Utils {
     	return points;
     }
     
-    public static List<String> readFile(String filename) throws IOException {
+    public static List<String> readFile(final String filename) throws IOException {
 	    BufferedReader reader = Files.newBufferedReader(Paths.get("resources/" + filename + ".txt"));
 	    final List<String> result = new ArrayList<>();
     	String line = null;
@@ -216,18 +216,35 @@ public class Utils {
         return result;
     }
 
-    public static String readFileAsLine(String filename) throws IOException {
+    public static String readFileAsLine(final String filename) throws IOException {
     	return readFile(filename).get(0);
     }
 
     /**
      * Comma-separated ints
      */
-    public static List<Integer> readFileCSInts(String filename) throws IOException {
+    public static List<Integer> readFileCSInts(final String filename) throws IOException {
     	return Arrays.stream(readFileAsLine(filename).split(",")).map(s -> Integer.parseInt(s)).toList();
     }
 
-    public static List<Integer> readFileInts(String filename) throws IOException {
+    /**
+     * Space-separated
+     */
+    public static List<String> readFileSS(final String filename) throws IOException {
+    	return Arrays.stream(readFileAsLine(filename).split(" ")).toList();
+    }
+
+    /**
+     * Space-separated ints
+     */
+    public static List<Integer> readFileSSInts(final String filename) throws IOException {
+    	return Arrays.stream(readFileAsLine(filename).split(" ")).map(s -> Integer.parseInt(s)).toList();
+    }
+
+    /**
+     * As list of ints, one per line
+     */
+    public static List<Integer> readFileInts(final String filename) throws IOException {
     	return readFile(filename).stream().map(s -> Integer.parseInt(s)).toList();
     }
 

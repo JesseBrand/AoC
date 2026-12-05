@@ -5,6 +5,7 @@ import static nl.jessebrand.aoc.Utils.*;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -18,64 +19,38 @@ public class D05 {
 //		solve("2026/d05");
 	}
 
-	private static void solve(final Button...buttons) throws IOException {
-		List<List<Button>> sets = permutate(Arrays.asList(buttons), 3);
-		final Set<Integer> result = new HashSet<>();
-		for (final List<Button> set : sets) {
-			int out = execute(set, 0);
-			result.add(out);
-		}
-		out("1: %d", result.stream().mapToInt(i -> i).sum());
-		List<Integer> doneList = new ArrayList<>();
+	private static void solve(final Button...buttonArr) throws IOException {
+		final Collection<Button> buttons = Arrays.asList(buttonArr);
+
+		final List<List<Button>> sets = permutate(buttons, 3);
+		out("1: %d", sets.stream().mapToInt(D05::execute).distinct().sum());
+
+		final Set<Integer> checkedList = new HashSet<>();
 		Set<Integer> todoList = new HashSet<>();
 		todoList.add(0);
 		while (!todoList.isEmpty()) {
 			final Set<Integer> newTodoList = new HashSet<>();
 			for (final int i : todoList) {
-				doneList.add(i);
 				for (final Button b : buttons) {
 					newTodoList.add(b.execute(i));
 				}
 			}
-			newTodoList.removeAll(doneList);
+			checkedList.addAll(todoList);
+			newTodoList.removeAll(checkedList);
 			todoList = newTodoList;
 		}
-		out("2: %d", doneList.stream().mapToInt(i -> i).sum());
+		out("2: %d", checkedList.stream().mapToInt(i -> i).sum());
 	}
 
-	private static int execute(final List<Button> set, final int start) {
-		int i = start;
+	private static int execute(final List<Button> set) {
+		int i = 0;
 		for (final Button button : set) {
 			i = button.execute(i);
 		}
 		return i;
 	}
 
-	private static <T> List<List<T>> permutate(List<T> input, int depth) {
-		List<List<T>> result = new ArrayList<>();
-		if (depth >= 1) {
-			for (final T t: input) {
-				final List<T> newList = new ArrayList<>();
-				newList.add(t);
-				result.add(newList);
-			}
-		}
-		for (int i = 1; i < depth; i++) {
-			final List<List<T>> newResult = new ArrayList<>();
-			for (final List<T> cur : result) {
-				for (final T t : input) {
-					final List<T> newList = new ArrayList<>(cur);
-					newList.add(t);
-					newResult.add(newList);
-				}
-			}
-			result = newResult;
-		}
-		out(result);
-		return result;
-	}
-
-	private static int limit(int newValue, int oldValue) {
+	private static int limit(final int newValue, final int oldValue) {
 		if (newValue > 9999) {
 			return oldValue;
 		}
@@ -91,6 +66,10 @@ public class D05 {
 		public int execute(final int old) {
 			return limit(old * 10 + target, old);
 		}
+		@Override
+		public String toString() {
+			return String.format("[%s]", target);
+		}
 	}
 
 	private static final record MultiplyButton(int target) implements Button {
@@ -98,12 +77,20 @@ public class D05 {
 		public int execute(final int old) {
 			return limit(old * target, old);
 		}
+		@Override
+		public String toString() {
+			return String.format("[*%s]", target);
+		}
 	}
 
 	private static final record DivideButton(int target) implements Button {
 		@Override
 		public int execute(final int old) {
 			return old / target;
+		}
+		@Override
+		public String toString() {
+			return String.format("[/%s]", target);
 		}
 	}
 
@@ -116,12 +103,20 @@ public class D05 {
 		public int execute(final int old) {
 			return Integer.parseInt(("" + old).replace(src, target));
 		}
+		@Override
+		public String toString() {
+			return String.format("[%c->%c]", src, target);
+		}
 	}
 
 	private static final record OctalButton() implements Button {
 		@Override
 		public int execute(final int old) {
 			return limit(Integer.parseInt(Integer.toOctalString(old)), old);
+		}
+		@Override
+		public String toString() {
+			return "[oct]";
 		}
 	}
 	
@@ -134,8 +129,12 @@ public class D05 {
 			}
 			return Integer.parseInt(s.substring(0, s.length() - 1));
 		}
+		@Override
+		public String toString() {
+			return "[bksp]";
+		}
 	}
 }
 
 // 1: 17893
-
+// 2: 45651060

@@ -3,6 +3,7 @@ package nl.jessebrand.aoc;
 import static nl.jessebrand.aoc.Utils.findInXRange;
 import static nl.jessebrand.aoc.Utils.findInYRange;
 import static nl.jessebrand.aoc.Utils.manhDistance;
+import static nl.jessebrand.aoc.Utils.out;
 import static nl.jessebrand.aoc.Utils.visualize;
 
 import java.awt.Color;
@@ -980,4 +981,27 @@ public class Utils {
 		}
 	}
 
+	public static final <T> List<List<T>> permutate(final Collection<T> input, final int depth) {
+		List<List<T>> result = new ArrayList<>();
+		if (depth >= 1) {
+			for (final T t: input) {
+				final List<T> newList = new ArrayList<>();
+				newList.add(t);
+				result.add(newList);
+			}
+		}
+		for (int i = 1; i < depth; i++) {
+			final List<List<T>> newResult = new ArrayList<>();
+			for (final List<T> cur : result) {
+				for (final T t : input) {
+					final List<T> newList = new ArrayList<>(cur);
+					newList.add(t);
+					newResult.add(newList);
+				}
+			}
+			result = newResult;
+		}
+		out(result);
+		return result;
+	}
 }

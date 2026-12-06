@@ -91,12 +91,24 @@ public final class Grid<T> implements Iterable<Point> {
 	}
 
 	@Override
-	public String toString() {
+	public final String toString() {
 		final StringBuilder sb = new StringBuilder();
 		for (int y = 0; y < getHeight(); y++) {
 			for (int x = 0; x < getWidth(); x++) {
 				final T o = get(x, y);
 				sb.append(o instanceof Boolean ? o == Boolean.TRUE ? "#" : "." : o + separator);
+			}
+			sb.append("\n");
+		}
+		return sb.toString();
+	}
+
+	public final String toString(final Function<T, String> f) {
+		final StringBuilder sb = new StringBuilder();
+		for (int y = 0; y < getHeight(); y++) {
+			for (int x = 0; x < getWidth(); x++) {
+				final T o = get(x, y);
+				sb.append(f.apply(o));
 			}
 			sb.append("\n");
 		}
@@ -173,5 +185,14 @@ public final class Grid<T> implements Iterable<Point> {
 			}
 		}
 		return result;
+	}
+
+	public Point find(final T o) {
+		for (final Point p : this) {
+			if (get(p).equals(o)) {
+				return p;
+			}
+		}
+		return null;
 	}
 }

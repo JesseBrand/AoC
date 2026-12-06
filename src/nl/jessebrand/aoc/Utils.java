@@ -128,6 +128,20 @@ public class Utils {
         }
         return sb.toString();
     }
+    
+    public static String padLeft(final String s, final char c, final int length) {
+    	if (s.length() >= length) {
+    		return s;
+    	}
+    	return repeatChar(c, length - s.length()) + s;
+    }
+
+    public static String padRight(final String s, final char c, final int length) {
+    	if (s.length() >= length) {
+    		return s;
+    	}
+    	return s + repeatChar(c, length - s.length());
+    }
 
     public static String repeatString(String s, int amount) {
     	if (amount < 0) {

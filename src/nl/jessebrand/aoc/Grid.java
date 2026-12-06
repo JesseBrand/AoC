@@ -25,6 +25,11 @@ public final class Grid<T> implements Iterable<Point> {
 		this.separator = separator;
 	}
 
+	public Grid(int width, int height, String separator, T initValue) {
+		this(width, height, separator);
+		init(initValue);
+	}
+
 	public void set(final int x, final int y, final T value) {
 		values[y][x] = value;
 	}
@@ -96,7 +101,10 @@ public final class Grid<T> implements Iterable<Point> {
 		for (int y = 0; y < getHeight(); y++) {
 			for (int x = 0; x < getWidth(); x++) {
 				final T o = get(x, y);
-				sb.append(o instanceof Boolean ? o == Boolean.TRUE ? "#" : "." : o + separator);
+				sb.append(o instanceof Boolean ? o == Boolean.TRUE ? "#" : "." : o);
+				if (x != getWidth() - 1) {
+					sb.append(separator);
+				}
 			}
 			sb.append("\n");
 		}
@@ -109,6 +117,9 @@ public final class Grid<T> implements Iterable<Point> {
 			for (int x = 0; x < getWidth(); x++) {
 				final T o = get(x, y);
 				sb.append(f.apply(o));
+				if (x != getWidth() - 1) {
+					sb.append(separator);
+				}
 			}
 			sb.append("\n");
 		}

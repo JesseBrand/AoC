@@ -4,11 +4,7 @@ import static nl.jessebrand.aoc.Utils.out;
 import static nl.jessebrand.aoc.Utils.readFile;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedList;
 import java.util.List;
-import java.util.stream.IntStream;
 
 public class D08 {
 
@@ -27,7 +23,7 @@ public class D08 {
 		out("2: %s", solve(seed, start + 100000000000000L, length));
 	}
 
-	private static String solve(String seed, long start, long length) {
+	private static String solve(final String seed, final long start, final long length) {
 		final StringBuilder sb = new StringBuilder();
 		for (int i = 0; i < length; i++) {
 			final long loc = i + start;
@@ -38,8 +34,7 @@ public class D08 {
 		return sb.toString();
 	}
 
-	private static char findCharAt(final String seed, long loc) {
-		
+	private static char findCharAt(final String seed, final long loc) {
 		final Group g = findGroup(loc, seed.length());
 		final int group = g.size();
 		final long start = g.startPos();
@@ -49,7 +44,6 @@ public class D08 {
 		if (group == 0) {
 			return seed.charAt((int) pos - 1);
 		}
-//		return 0;
 		return findCharAt(seed, group - 1 + (group - pos + 1));
 	}
 

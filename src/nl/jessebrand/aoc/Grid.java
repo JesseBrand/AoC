@@ -206,4 +206,16 @@ public final class Grid<T> implements Iterable<Point> {
 		}
 		return null;
 	}
+
+	public static final String lineGrid(final Character c) {
+		return switch(c) {
+		case '-' -> "─";
+		case '|' -> "│";
+		case 'L' -> "└";
+		case 'J' -> "┘";
+		case '7' -> "┐";
+		case 'F' -> "┌";
+		default -> "" + c;
+		};
+	}
 }

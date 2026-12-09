@@ -1064,4 +1064,8 @@ public class Utils {
 		out(result);
 		return result;
 	}
+
+	public static final <T> Set<T> asSet(final T... t) {
+		return Collections.unmodifiableSet(new HashSet<>(Arrays.asList(t)));
+	}
 }

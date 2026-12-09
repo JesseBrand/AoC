@@ -5,15 +5,17 @@ import static nl.jessebrand.aoc.Utils.assertEquals;
 import static nl.jessebrand.aoc.Direction.*;
 import static nl.jessebrand.aoc.Utils.buildCharGrid;
 import static nl.jessebrand.aoc.Utils.out;
-import static nl.jessebrand.aoc.Utils.readFile;
+import static nl.jessebrand.aoc.Utils.*;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
 import nl.jessebrand.aoc.Direction;
@@ -21,6 +23,30 @@ import nl.jessebrand.aoc.Grid;
 import nl.jessebrand.aoc.Point;
 
 public class D09 {
+
+	private static final Set<Character> OPTIONS = new HashSet<>(Arrays.asList('#', '-', '|', 'F', 'J', '7', 'L'));
+
+	private static final Map<Direction, Set<Character>> CS_BY_DIR = new HashMap<>() {{
+		put(WEST, asSet('-', 'J', '7'));
+		put(EAST, asSet('-', 'F', 'L'));
+		put(NORTH, asSet('|', 'J', 'L'));
+		put(SOUTH, asSet('|', 'F', '7'));
+	}};
+
+	private static final Map<Direction, Set<Character>> NOT_CS_BY_DIR = CS_BY_DIR.keySet().stream().collect(Collectors.toMap(d -> d, d -> {
+		final Set<Character> result = new HashSet<>(OPTIONS);
+		result.removeAll(CS_BY_DIR.get(d.reverse()));
+		return result;
+	}));
+
+	private static final Map<Character, Set<Direction>> DIRS_BY_C = new HashMap<>() {{
+		put('|', asSet(NORTH, SOUTH));
+		put('-', asSet(EAST, WEST));
+		put('F', asSet(SOUTH, EAST));
+		put('7', asSet(WEST, SOUTH));
+		put('J', asSet(WEST, NORTH));
+		put('L', asSet(NORTH, EAST));
+	}};
 
 	public static void main(final String[] args) throws IOException {
 		test("""
@@ -51,15 +77,12 @@ L-J""", 50104);
 	}
 
 	private static void solve(final String file) throws IOException {
-		final List<String> lines = readFile(file);
-//		out(lines);
-		final Grid<Character> grid = buildCharGrid(lines);
-		solveGridA(grid);
+		final Grid<Character> grid = buildCharGrid(readFile(file));
+		solveGrid(grid, D09::solveCellA);
 		out("Part 1 result:\n%s", grid.toString(Grid::lineGrid));
 		out("1: %d", grid.stream().mapToLong(p -> calculateValue(grid, p)).sum());
-		solveGridB(grid);
+		solveGrid(grid, D09::solveCellB);
 		out("Part 2 result:\n%s", grid.toString(Grid::lineGrid));
-//		out("Connected? %b %b", isConnected(grid, new Point(0,0), new Point(1,0)), isConnected(grid, new Point(0, 0), new Point(0,1)));
 		out("2: %d", grid.stream().mapToLong(p -> calculateValue(grid, p)).sum());
 	}
 
@@ -67,24 +90,21 @@ L-J""", 50104);
 		final Grid<Character> grid = buildCharGrid(Arrays.asList(input.split("\n")));
 		out("Input:\n%s", grid.toString(Grid::lineGrid));
 		final Grid<Character> expectedGrid = buildCharGrid(Arrays.asList(expectedOutput.split("\n")));
-//		out("Expected:\n%s", expectedGrid);
-		solveGridA(grid);
-//		out("Result:\n%s", grid);
+		solveGrid(grid, D09::solveCellA);
 		assertEquals(input, expectedGrid, grid);
 		test(grid, expectedResult);
-		solveGridB(grid);
-//		out("Result 2:\n%s", grid);
+		solveGrid(grid, D09::solveCellB);
 		final Grid<Character> expectedGrid2 = buildCharGrid(Arrays.asList(expectedOutput2.split("\n")));
 		assertEquals(input, expectedGrid2, grid);
 		test(grid, expectedResult2);
 	}
 
-	private static void test(final String input, long expectedResult) {
+	private static void test(final String input, final long expectedResult) {
 		final Grid<Character> grid = buildCharGrid(Arrays.asList(input.split("\n")));
 		test(grid, expectedResult);
 	}
 
-	private static void test(Grid<Character> grid, long expectedResult) {
+	private static void test(final Grid<Character> grid, final long expectedResult) {
 		long sum = grid.stream().mapToLong(p -> calculateValue(grid, p)).sum();
 		assertEquals(grid.toString(), expectedResult, sum);
 		out("%d as expected", sum);
@@ -107,70 +127,27 @@ L-J""", 50104);
 		return result * (1 + p.y() + p.x() * 1000);
 	}
 
-	private static void solveGridA(final Grid<Character> grid) {
+	private static void solveGrid(final Grid<Character> grid, final BiFunction<Grid<Character>, Point, Character> cellSolver) {
 		boolean changed = true;
 		while (changed) {
 			changed = false;
 			for (final Point p : grid) {
-				changed = changed || solvePositionA(grid, p);
+				changed = changed || solvePosition(grid, p, cellSolver);
 			}
 		}
 	}
 
-	private static void solveGridB(final Grid<Character> grid) {
-//		out("Solving part 2 for:\n%s", grid.toString(Grid::lineGrid));
-		boolean changed = true;
-		while (changed) {
-			changed = false;
-			for (final Point p : grid) {
-				changed = changed || solvePositionB(grid, p);
-			}
-		}
-	}
-
-	private static boolean solvePositionA(final Grid<Character> grid, final Point p) {
+	private static boolean solvePosition(final Grid<Character> grid, final Point p, final BiFunction<Grid<Character>, Point, Character> cellSolver) {
 		if (grid.get(p) != '.') {
 			return false;
 		}
-		final char target = solveCellA(grid, p);
+		final char target = cellSolver.apply(grid, p);
 		if (target != '.') {
 			grid.set(p, target);
-//			out("set %d,%d to %c", x, y, target);
 			return true;
 		}
 		return false;
 	}
-
-	private static boolean solvePositionB(final Grid<Character> grid, final Point p) {
-		if (grid.get(p) != '.') {
-			return false;
-		}
-		final char target = solveCellB(grid, p);
-		if (target != '.') {
-			grid.set(p, target);
-//			out("set %d,%d to %c", x, y, target);
-			return true;
-		}
-		return false;
-	}
-
-	private static final Set<Character> OPTIONS = new HashSet<>(Arrays.asList('-', '|', 'F', 'J', '7', 'L'));
-
-	private static final Map<Direction, List<Character>> CS_BY_DIR = new HashMap<>() {{
-		put(WEST, Arrays.asList('-', 'J', '7'));
-		put(EAST, Arrays.asList('-', 'F', 'L'));
-		put(NORTH, Arrays.asList('|', 'J', 'L'));
-		put(SOUTH, Arrays.asList('|', 'F', '7'));
-	}};
-
-	private static final Map<Character, List<Direction>> DIRS_BY_C = new HashMap<>() {{
-		put('|', Arrays.asList(NORTH, SOUTH));
-		put('-', Arrays.asList(EAST, WEST));
-		put('F', Arrays.asList(SOUTH, EAST));
-		put('7', Arrays.asList(WEST, SOUTH));
-		put('J', Arrays.asList(WEST, NORTH));
-		put('L', Arrays.asList(NORTH, EAST));
-	}};
 
 	private static char solveCellA(final Grid<Character> grid, final Point p) {
 		final Set<Character> options = solveCell(grid, p);
@@ -190,20 +167,23 @@ L-J""", 50104);
 			return '.';
 		}
 		options = options.stream().filter(o -> {
-//			final Set<Direction> directions = getDirections(c);
-			Direction d = DIRS_BY_C.get(o).stream().filter(dO -> isEmpty(grid, p, dO)).findFirst().get();
-			final List<Character> connOptions = CS_BY_DIR.get(d.reverse());
+			Direction d = DIRS_BY_C.get(o).stream().filter(dO -> grid.get(dO.apply(p)) == '.').findFirst().get();
+			final Set<Character> connOptions = CS_BY_DIR.get(d.reverse());
 			final Point nextP = d.apply(p);
 			final Set<Character> cOptions = solveCell(grid, nextP);
 			cOptions.retainAll(connOptions);
-			out(" options for %c %s to %s: %s", o, d, nextP, cOptions);
+			out(" options for %s %c %s to %s: %s", p, o, d, nextP, cOptions);
+			if (cOptions.size() == 0) {
+				out("  empty results");
+				return false;
+			}
 			if (cOptions.size() != 1) {
 				out("  skipping size %d for now", cOptions.size());
 				return true;
 			}
 			final char nextChar = cOptions.iterator().next();
 			if (isConnected(grid, getOtherDirection(o, d).apply(p), getOtherDirection(nextChar, d.reverse()).apply(nextP))) {
-				out(" so skip %s", o);
+				out(" so skip %s at %s", o, p);
 				return false;
 			}
 			return true;
@@ -212,27 +192,26 @@ L-J""", 50104);
 			out(" 1 remaining: %s", options.iterator().next());
 			return options.iterator().next();
 		}
-		out("still no solution at %s: %s", p, options);
+		out("  still no solution at %s: %s", p, options);
 		return '.';
 	}
 
 	private static boolean isConnected(final Grid<Character> grid, final Point p1, final Point p2) {
-		out("Checking to see is %s and %s are connected", p1, p2);
 		Point curPoint = p1;
 		Direction nextDir = DIRS_BY_C.get(grid.get(p1)).stream().filter(d -> grid.get(d.apply(p1)) != '.').findFirst().orElse(null);
 		if (nextDir == null) {
-			// point has no neighbour, thus unconnected
+			// point has no connected neighbour, thus unconnected
 			return false;
 		}
 		while (true) {
 			curPoint = nextDir.apply(curPoint);
 			if (curPoint.equals(p2)) {
-				out("%s and %s ARE connected", p1, p2);
+				out("  %s and %s ARE connected", p1, p2);
 				return true;
 			}
 			final char c = grid.get(curPoint);
 			if (c == '.') {
-				out("%s and %s are NOT connected", p1, p2);
+				out("  %s and %s are NOT connected", p1, p2);
 				return false;
 			}
 			nextDir = getOtherDirection(c, nextDir.reverse());
@@ -243,45 +222,24 @@ L-J""", 50104);
 		return DIRS_BY_C.get(c).stream().filter(d1 -> d1 != d).findFirst().get();
 	}
 
-	private static boolean isEmpty(Grid<Character> grid, Point p, Direction d) {
-		return grid.get(d.apply(p)) == '.';
-	}
-
 	private static Set<Character> solveCell(final Grid<Character> grid, final Point p) {
-		final int x = p.x();
-		final int y = p.y();
-		final char west = grid.getOr(x - 1, y, '#');
-		final char east = grid.getOr(x + 1, y, '#');
-		final char north = grid.getOr(x, y - 1, '#');
-		final char south  = grid.getOr(x, y + 1, '#');
-		
 		final Set<Character> options = new HashSet<>(OPTIONS);
-		if (west == '#' || west == '|' || west == 'J' || west == '7') {
-			options.removeAll(CS_BY_DIR.get(WEST));
+		options.remove('#');
+		for (final Direction dir : Direction.values()) {
+			final char c = grid.getOr(dir.apply(p), '#');
+			if (NOT_CS_BY_DIR.get(dir).contains(c)) {
+				options.removeAll(CS_BY_DIR.get(dir));
+			}
 		}
-		if (east == '#' || east == '|' || east == 'F' || east == 'L') {
-			options.removeAll(CS_BY_DIR.get(EAST));
-		}
-		if (north == '#' || north == '-' || north == 'L' || north == 'J') {
-			options.removeAll(CS_BY_DIR.get(NORTH));
-		}
-		if (south == '#' || south == '-' || south == 'F' || south == '7') {
-			options.removeAll(CS_BY_DIR.get(SOUTH));
-		}
-		if (CS_BY_DIR.get(EAST).contains(west)) {
-			options.retainAll(CS_BY_DIR.get(WEST));
-		}
-		if (CS_BY_DIR.get(WEST).contains(east)) {
-			options.retainAll(CS_BY_DIR.get(EAST));
-		}
-		if (CS_BY_DIR.get(NORTH).contains(south)) {
-			options.retainAll(CS_BY_DIR.get(SOUTH));
-		}
-		if (CS_BY_DIR.get(SOUTH).contains(north)) {
-			options.retainAll(CS_BY_DIR.get(NORTH));
+		for (final Direction dir : Direction.values()) {
+			final char c = grid.getOr(dir.reverse().apply(p), '#');
+			if (CS_BY_DIR.get(dir).contains(c)) {
+				options.retainAll(CS_BY_DIR.get(dir.reverse()));
+			}
 		}
 		return options;
 	}
 }
 
+// 1: 8068587192
 // 2: 8723706570

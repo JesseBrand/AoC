@@ -1008,7 +1008,36 @@ public class Utils {
 
 	public static final <T> void assertEquals(final String input, final T expected, final T actual) {
 		if (!expected.equals(actual)) {
-			throw new AssertionError(String.format("Output of %s should be %s but was %s", input, expected, actual));
+			String s0 = input;
+			if (s0.contains("\n")) {
+				if (!s0.startsWith("\n")) {
+					s0 = "\n" + s0;
+				}
+				if (!s0.endsWith("\n")) {
+					s0 = s0 + "\n";
+				}
+			} else {
+				s0 += " ";
+			}
+			String s1 = expected.toString();
+			if (s1.contains("\n")) {
+				if (!s1.startsWith("\n")) {
+					s1 = "\n" + s1;
+				}
+				if (!s1.endsWith("\n")) {
+					s1 = s1 + "\n";
+				}
+			}
+			String s2 = actual.toString();
+			if (s2.contains("\n")) {
+				if (!s2.startsWith("\n")) {
+					s2 = "\n" + s2;
+				}
+				if (!s2.endsWith("\n")) {
+					s2 = s2 + "\n";
+				}
+			}
+			throw new AssertionError(String.format("Output of %sshould be %s but was %s", s0, s1, s2));
 		}
 	}
 

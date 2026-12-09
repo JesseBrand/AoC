@@ -22,6 +22,15 @@ public enum Direction {
 		return yInc;
 	}
 
+	public Direction reverse() {
+		return switch(this) {
+		case NORTH -> Direction.SOUTH;
+		case EAST -> Direction.WEST;
+		case SOUTH -> Direction.NORTH;
+		case WEST -> Direction.EAST;
+		};
+	}
+
 	public Direction rotateLeft() {
 		return switch(this) {
 			case NORTH -> Direction.WEST;
@@ -37,6 +46,15 @@ public enum Direction {
 		case EAST -> Direction.SOUTH;
 		case SOUTH -> Direction.WEST;
 		case WEST -> Direction.NORTH;
+		};
+	}
+
+	public Point apply(Point p) {
+		return switch(this) {
+		case NORTH -> new Point(p.x(), p.y() - 1);
+		case EAST -> new Point(p.x() + 1, p.y());
+		case SOUTH -> new Point(p.x(), p.y() + 1);
+		case WEST -> new Point(p.x() - 1, p.y());
 		};
 	}
 }

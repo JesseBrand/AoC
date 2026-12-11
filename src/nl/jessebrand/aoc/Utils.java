@@ -1,11 +1,5 @@
 package nl.jessebrand.aoc;
 
-import static nl.jessebrand.aoc.Utils.findInXRange;
-import static nl.jessebrand.aoc.Utils.findInYRange;
-import static nl.jessebrand.aoc.Utils.manhDistance;
-import static nl.jessebrand.aoc.Utils.out;
-import static nl.jessebrand.aoc.Utils.visualize;
-
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
@@ -35,7 +29,7 @@ import javax.swing.JPanel;
 
 public class Utils {
 
-	private static class AStarComparator implements Comparator<Path<Point>> {
+	public static class AStarComparator implements Comparator<Path<Point>> {
 
 		private final Point target;
 
@@ -228,6 +222,21 @@ public class Utils {
         	result.add(line);
         }
         return result;
+    }
+
+    public static List<List<String>> readFileSplitByEmptyLines(final String filename) throws IOException {
+    	final List<List<String>> result = new ArrayList<>();
+    	List<String> cur = new ArrayList<>();
+    	result.add(cur);
+    	for (final String line : readFile(filename)) {
+    		if (line.isEmpty()) {
+    			cur = new ArrayList<>();
+    			result.add(cur);
+    		} else {
+    			cur.add(line);
+    		}
+    	}
+    	return result;
     }
 
     public static String readFileAsLine(final String filename) throws IOException {
@@ -596,6 +605,15 @@ public class Utils {
 		return true;
 	}
 
+	public static boolean allEquals(final List<String> strings, final int i, final char c) {
+		for (final String line : strings) {
+			if (line.charAt(i) != c) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	public static <T> List<T> parseLines(final List<String> lines, final Function<String, T> function) {
 		return lines.stream().map(function).collect(Collectors.toList());
 	}
@@ -754,6 +772,19 @@ public class Utils {
 			}
 		}
 		return result;
+	}
+
+	/**
+	 * Find character in list of strings
+	 */
+	public static Point findPoint(List<String> lines, char c) {
+		for (int y = 0; y < lines.size(); y++) {
+			int x = lines.get(y).indexOf(c);
+			if (x != -1) {
+				return new Point(x, y);
+			}
+		}
+		return null;
 	}
 
 	/**
